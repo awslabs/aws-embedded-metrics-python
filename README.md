@@ -198,25 +198,25 @@ Examples:
 
 
 
-- **flush**()
+- **flush_sync**() / **flush**()
 
-Flushes the current MetricsContext to the configured sink and resets all properties and metric values. The namespace and default dimensions will be preserved across flushes.
+Flushes the current MetricsContext to the configured sink and clears the metric values. The logger retains properties, the namespace, and default dimensions.
 Custom dimensions are **not** preserved by default, but this behavior can be changed by setting `logger.flush_preserve_dimensions = True`, so that custom dimensions would be preserved after each flushing thereafter.
 
-Example:
+Use `flush_sync()` in synchronous code. In an async function, use `await logger.flush()`. Calling `logger.flush()` without awaiting it creates a coroutine but does not flush the metrics.
 
 ```py
-logger.flush()  # only default dimensions will be preserved after each flush()
+logger.flush_sync()  # only default dimensions are preserved
 ```
 
 ```py
 logger.flush_preserve_dimensions = True
-logger.flush()  # custom dimensions and default dimensions will be preserved after each flush()
+logger.flush_sync()  # preserve custom and default dimensions
 ```
 
 ```py
 logger.reset_dimensions(False)
-logger.flush()  # default dimensions are disabled; no dimensions will be preserved after each flush()
+logger.flush_sync()  # send this batch without dimensions
 ```
 
 ### Configuration
