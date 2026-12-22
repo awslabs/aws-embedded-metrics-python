@@ -209,6 +209,43 @@ def test_sync_generator_completes_successfully(mock_logger):
     assert InvocationTracker.invocations == 4  # 3 yields + 1 final flush
 
 
+@pytest.mark.parametrize("flush_on_yield", [True, False])
+def test_sync_generator_forwards_send_and_return(mock_logger, flush_on_yield):
+    @metric_scope(flush_on_yield=flush_on_yield)
+    def echo():
+        value = yield "ready"
+        yield value
+        return "complete"
+
+    gen = echo()
+    assert next(gen) == "ready"
+    assert gen.send(42) == 42
+    with pytest.raises(StopIteration) as done:
+        next(gen)
+    assert done.value.value == "complete"
+    assert InvocationTracker.invocations == (3 if flush_on_yield else 1)
+
+
+def test_sync_generator_forwards_throw_and_close(mock_logger):
+    @metric_scope(flush_on_yield=True)
+    def recover():
+        try:
+            yield "ready"
+        except ValueError:
+            yield "recovered"
+        finally:
+            # Cleanup inside the generator must precede the final flush.
+            cleanup.append(InvocationTracker.invocations)
+
+    cleanup = []
+    gen = recover()
+    assert next(gen) == "ready"
+    assert gen.throw(ValueError()) == "recovered"
+    gen.close()
+    assert cleanup == [2]
+    assert InvocationTracker.invocations == 3
+
+
 def test_sync_generator_handles_exception(mock_logger):
     expected_results = [1, 2]
 
