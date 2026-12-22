@@ -226,6 +226,18 @@ def test_sync_generator_forwards_send_and_return(mock_logger, flush_on_yield):
     assert InvocationTracker.invocations == (3 if flush_on_yield else 1)
 
 
+def test_sync_generator_returns_before_first_yield(mock_logger):
+    @metric_scope(flush_on_yield=True)
+    def empty():
+        yield from ()
+        return "empty"
+
+    with pytest.raises(StopIteration) as done:
+        next(empty())
+    assert done.value.value == "empty"
+    assert InvocationTracker.invocations == 1
+
+
 def test_sync_generator_forwards_throw_and_close(mock_logger):
     @metric_scope(flush_on_yield=True)
     def recover():
