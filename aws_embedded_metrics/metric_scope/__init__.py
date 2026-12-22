@@ -47,10 +47,30 @@ def _build_decorator(fn: F, flush_on_yield: bool) -> F:
                 kwargs["metrics"] = logger
 
             try:
-                for result in fn(*args, **kwargs):
-                    if flush_on_yield:
-                        logger.flush_sync()
-                    yield result
+                generator = fn(*args, **kwargs)
+                if not flush_on_yield:
+                    return (yield from generator)
+
+                # Delegate like yield from, flushing before each value reaches the caller.
+                try:
+                    result = next(generator)
+                except StopIteration as done:
+                    return done.value
+
+                while True:
+                    logger.flush_sync()
+                    try:
+                        try:
+                            sent = yield result
+                        except GeneratorExit:
+                            generator.close()
+                            raise
+                        except BaseException as exc:
+                            result = generator.throw(exc)
+                        else:
+                            result = generator.send(sent)
+                    except StopIteration as done:
+                        return done.value
             finally:
                 logger.flush_sync()
 
