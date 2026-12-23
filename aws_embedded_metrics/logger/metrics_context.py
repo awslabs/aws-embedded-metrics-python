@@ -18,7 +18,7 @@ from aws_embedded_metrics.config import get_config
 from aws_embedded_metrics.logger.metric import Metric
 from aws_embedded_metrics.validator import validate_dimension_set, validate_metric
 from aws_embedded_metrics.storage_resolution import StorageResolution
-from typing import List, Dict, Any, Set
+from typing import List, Dict, Any, Set, Union
 
 
 class MetricsContext(object):
@@ -41,9 +41,11 @@ class MetricsContext(object):
         self.metrics: Dict[str, Metric] = {}
         self.should_use_default_dimensions = True
         self.meta: Dict[str, Any] = {constants.TIMESTAMP: utils.now()}
-        self.metric_name_and_resolution_map: Dict[str, StorageResolution] = {}
+        self.metric_name_and_resolution_map: Dict[str, Union[StorageResolution, int]] = {}
 
-    def put_metric(self, key: str, value: float, unit: str = None, storage_resolution: StorageResolution = StorageResolution.STANDARD) -> None:
+    def put_metric(
+        self, key: str, value: float, unit: str = None, storage_resolution: Union[StorageResolution, int] = StorageResolution.STANDARD
+    ) -> None:
         """
         Adds a metric measurement to the context.
         Multiple calls using the same key will be stored as an
