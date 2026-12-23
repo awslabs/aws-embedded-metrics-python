@@ -278,6 +278,11 @@ def test_put_metric_adds_metrics():
     assert metric.storage_resolution == metric_storage_resolution
 
 
+def test_metric_name_longer_than_255_characters_is_rejected():
+    with pytest.raises(InvalidMetricError, match="Metric name cannot be longer than 255 characters"):
+        MetricsContext().put_metric("a" * 256, 1)
+
+
 def test_put_metric_uses_none_unit_if_not_provided():
     # arrange
     context = MetricsContext()

@@ -70,6 +70,17 @@ def test_default_and_custom_dimensions_combined_limit_exceeded():
         serializer.serialize(context)
 
 
+@pytest.mark.parametrize("length", [250, 251, 255])
+def test_serialize_metric_name_at_length_boundary(length):
+    name = "a" * length
+    context = get_context()
+    context.put_metric(name, 1)
+
+    event = json.loads(serializer.serialize(context)[0])
+    assert event["_aws"]["CloudWatchMetrics"][0]["Metrics"][0]["Name"] == name
+    assert event[name] == 1
+
+
 def test_serialize_metrics():
     # arrange
     expected_key = fake.word()
