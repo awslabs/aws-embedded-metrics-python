@@ -81,8 +81,8 @@ def validate_metric(name: str,
     if not name or len(name.strip()) == 0:
         raise InvalidMetricError("Metric name must include at least one non-whitespace character")
 
-    if len(name) > constants.MAX_DIMENSION_NAME_LENGTH:
-        raise InvalidMetricError(f"Metric name cannot be longer than {constants.MAX_DIMENSION_NAME_LENGTH} characters")
+    if len(name) > constants.MAX_METRIC_NAME_LENGTH:
+        raise InvalidMetricError(f"Metric name cannot be longer than {constants.MAX_METRIC_NAME_LENGTH} characters")
 
     if not math.isfinite(value):
         raise InvalidMetricError("Metric value must be finite")
