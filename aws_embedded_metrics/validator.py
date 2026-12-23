@@ -13,9 +13,9 @@
 
 import math
 import re
-from typing import Dict, Optional
+from typing import Dict, Optional, Union
 from aws_embedded_metrics.unit import Unit
-from aws_embedded_metrics.storage_resolution import StorageResolution
+from aws_embedded_metrics.storage_resolution import StorageResolution, normalize_storage_resolution
 from aws_embedded_metrics.exceptions import DimensionSetExceededError, InvalidDimensionError, InvalidMetricError, InvalidNamespaceError
 from aws_embedded_metrics.exceptions import InvalidTimestampError
 from datetime import datetime
@@ -63,7 +63,7 @@ def validate_dimension_set(dimension_set: Dict[str, str]) -> None:
 def validate_metric(name: str,
                     value: float,
                     unit: Optional[str],
-                    storage_resolution: StorageResolution,
+                    storage_resolution: Union[StorageResolution, int],
                     metric_name_and_resolution_map: dict) -> None:
     """
     Validates a metric
@@ -93,7 +93,9 @@ def validate_metric(name: str,
     if storage_resolution is None or storage_resolution not in StorageResolution:
         raise InvalidMetricError(f"Metric storage resolution is not valid: {storage_resolution}")
 
-    if name in metric_name_and_resolution_map and metric_name_and_resolution_map.get(name) is not storage_resolution:
+    if name in metric_name_and_resolution_map and (
+        normalize_storage_resolution(metric_name_and_resolution_map[name]) != normalize_storage_resolution(storage_resolution)
+    ):
         raise InvalidMetricError(
             f"Resolution for metrics {name} is already set. A single log event cannot have a metric with two different resolutions.")
 

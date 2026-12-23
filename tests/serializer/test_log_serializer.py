@@ -93,7 +93,8 @@ def test_serialize_metrics():
     assert_json_equality(result_json, expected)
 
 
-def test_serialize_metrics_with_standard_storage_resolution():
+@pytest.mark.parametrize("resolution", [StorageResolution.STANDARD, 60])
+def test_serialize_metrics_with_standard_storage_resolution(resolution):
     # arrange
     expected_key = fake.word()
     expected_value = fake.random.randrange(0, 100)
@@ -107,7 +108,7 @@ def test_serialize_metrics_with_standard_storage_resolution():
     )
 
     context = get_context()
-    context.put_metric(expected_key, expected_value, "None", StorageResolution.STANDARD)
+    context.put_metric(expected_key, expected_value, "None", resolution)
 
     # act
     result_json = serializer.serialize(context)[0]
@@ -116,7 +117,8 @@ def test_serialize_metrics_with_standard_storage_resolution():
     assert_json_equality(result_json, expected)
 
 
-def test_serialize_metrics_with_high_storage_resolution():
+@pytest.mark.parametrize("resolution", [StorageResolution.HIGH, 1])
+def test_serialize_metrics_with_high_storage_resolution(resolution):
     # arrange
     expected_key = fake.word()
     expected_value = fake.random.randrange(0, 100)
@@ -130,7 +132,7 @@ def test_serialize_metrics_with_high_storage_resolution():
     )
 
     context = get_context()
-    context.put_metric(expected_key, expected_value, "None", StorageResolution.HIGH)
+    context.put_metric(expected_key, expected_value, "None", resolution)
 
     # act
     result_json = serializer.serialize(context)[0]

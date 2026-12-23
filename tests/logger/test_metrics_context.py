@@ -278,6 +278,27 @@ def test_put_metric_adds_metrics():
     assert metric.storage_resolution == metric_storage_resolution
 
 
+@pytest.mark.parametrize("first, second", [
+    (1, StorageResolution.HIGH),
+    (StorageResolution.HIGH, 1),
+    (60, StorageResolution.STANDARD),
+    (StorageResolution.STANDARD, 60),
+])
+def test_equivalent_storage_resolutions_share_a_metric(first, second):
+    context = MetricsContext()
+    context.put_metric("Latency", 10, storage_resolution=first)
+    context.put_metric("Latency", 20, storage_resolution=second)
+    assert context.metrics["Latency"].values == [10, 20]
+
+
+def test_conflicting_storage_resolutions_do_not_append_a_value():
+    context = MetricsContext()
+    context.put_metric("Latency", 10, storage_resolution=1)
+    with pytest.raises(InvalidMetricError, match="two different resolutions"):
+        context.put_metric("Latency", 20, storage_resolution=StorageResolution.STANDARD)
+    assert context.metrics["Latency"].values == [10]
+
+
 def test_put_metric_uses_none_unit_if_not_provided():
     # arrange
     context = MetricsContext()
