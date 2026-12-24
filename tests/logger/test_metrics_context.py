@@ -498,6 +498,22 @@ def test_set_invalid_timestamp_raises_exception(timestamp: datetime):
         context.set_timestamp(timestamp)
 
 
+@pytest.mark.parametrize("error_type", [ValueError, OverflowError, OSError])
+def test_unrepresentable_timestamp_preserves_context(error_type):
+    # The exception raised for a datetime outside the platform range varies by OS.
+    class OutOfRange(datetime):
+        def timestamp(self):
+            raise error_type("out of range")
+
+    context = MetricsContext()
+    previous = context.meta[constants.TIMESTAMP]
+    with pytest.raises(InvalidTimestampError) as exc_info:
+        context.set_timestamp(OutOfRange(9999, 12, 31))
+
+    assert isinstance(exc_info.value.__cause__, error_type)
+    assert context.meta[constants.TIMESTAMP] == previous
+
+
 # Test utility method
 
 

@@ -135,7 +135,10 @@ def validate_timestamp(timestamp: datetime) -> None:
     if not timestamp:
         raise InvalidTimestampError("Timestamp must be a valid datetime object")
 
-    given_time_in_milliseconds = utils.convert_to_milliseconds(timestamp)
+    try:
+        given_time_in_milliseconds = utils.convert_to_milliseconds(timestamp)
+    except (ValueError, OverflowError, OSError) as error:
+        raise InvalidTimestampError("Timestamp cannot be converted to milliseconds") from error
     current_time_in_milliseconds = utils.now()
 
     if given_time_in_milliseconds < (current_time_in_milliseconds - constants.MAX_TIMESTAMP_PAST_AGE):
