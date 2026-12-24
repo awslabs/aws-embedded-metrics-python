@@ -425,6 +425,22 @@ def test_set_dimensions_overwrites_all_dimensions():
     assert context.dimensions == expected_dimensions
 
 
+@pytest.mark.parametrize("use_default", [True, False])
+def test_rejected_dimension_set_preserves_previous_dimensions(use_default):
+    context = MetricsContext()
+    context.set_default_dimensions({"Service": "checkout"})
+    context.set_dimensions([{"Operation": "submit"}], use_default=use_default)
+    previous = context.get_dimensions()
+
+    with pytest.raises(InvalidDimensionError):
+        context.set_dimensions([{"Region": "us-east-1"}, {"Stage": ""}], use_default=not use_default)
+
+    assert context.get_dimensions() == previous
+    context.set_dimensions([{"Stage": "production"}], use_default=not use_default)
+    expected = {"Stage": "production"} if use_default else {"Service": "checkout", "Stage": "production"}
+    assert context.get_dimensions() == [expected]
+
+
 def test_create_copy_with_context_does_not_repeat_dimensions():
     # arrange
     context = MetricsContext()

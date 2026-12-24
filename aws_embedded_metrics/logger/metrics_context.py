@@ -91,11 +91,10 @@ class MetricsContext(object):
             { "k1": "v1", "k2": "v2" }])
         ```
         """
-        self.should_use_default_dimensions = use_default
-
         for dimension_set in dimension_sets:
             validate_dimension_set(dimension_set)
 
+        self.should_use_default_dimensions = use_default
         self.dimensions = dimension_sets
 
     def set_default_dimensions(self, default_dimensions: Dict) -> None:
