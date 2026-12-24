@@ -238,6 +238,23 @@ def test_sync_generator_returns_before_first_yield(mock_logger):
     assert InvocationTracker.invocations == 1
 
 
+@pytest.mark.parametrize("flush_on_yield", [True, False])
+def test_sync_generator_returns_from_throw(mock_logger, flush_on_yield):
+    @metric_scope(flush_on_yield=flush_on_yield)
+    def recover():
+        try:
+            yield "ready"
+        except ValueError:
+            return "recovered", 42
+
+    gen = recover()
+    assert next(gen) == "ready"
+    with pytest.raises(StopIteration) as done:
+        gen.throw(ValueError())
+    assert done.value.value == ("recovered", 42)
+    assert InvocationTracker.invocations == (2 if flush_on_yield else 1)
+
+
 def test_sync_generator_forwards_throw_and_close(mock_logger):
     @metric_scope(flush_on_yield=True)
     def recover():
