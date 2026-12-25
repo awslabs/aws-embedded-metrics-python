@@ -18,7 +18,7 @@ from aws_embedded_metrics.config import get_config
 from aws_embedded_metrics.logger.metric import Metric
 from aws_embedded_metrics.validator import validate_dimension_set, validate_metric
 from aws_embedded_metrics.storage_resolution import StorageResolution
-from typing import List, Dict, Any, Set
+from typing import List, Dict, Any
 
 
 class MetricsContext(object):
@@ -76,10 +76,8 @@ class MetricsContext(object):
 
         # Duplicate dimension sets are removed before being added to the end of the collection.
         # This ensures only latest dimension value is used as a target member on the root EMF node.
-        # This operation is O(n^2), but acceptable given sets are capped at 30 dimensions
-        incoming_keys: Set = set(dimension_set.keys())
-        self.dimensions = list(filter(lambda dim: (set(dim.keys()) != incoming_keys), self.dimensions))
-
+        incoming_keys = dimension_set.keys()
+        self.dimensions = [dim for dim in self.dimensions if dim.keys() != incoming_keys]
         self.dimensions.append(dimension_set)
 
     def set_dimensions(self, dimension_sets: List[Dict[str, str]], use_default: bool = False) -> None:

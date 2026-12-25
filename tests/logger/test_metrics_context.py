@@ -132,6 +132,18 @@ def test_put_dimensions_use_most_recent_dimension_value():
     assert context.get_dimensions()[2] == dimension6
 
 
+def test_put_dimensions_replaces_all_matching_key_sets_regardless_of_key_order():
+    context = MetricsContext()
+    original = [{"Region": "west", "Stage": "dev"}, {"Region": "east"}, {"Stage": "qa", "Region": "north"}]
+    context.set_dimensions(original)
+
+    replacement = {"Stage": "prod", "Region": "south"}
+    context.put_dimensions(replacement)
+
+    assert context.get_dimensions() == [{"Region": "east"}, replacement]
+    assert len(original) == 3
+
+
 def test_put_dimensions_with_set_dimensions():
     # arrange
     context = MetricsContext()
