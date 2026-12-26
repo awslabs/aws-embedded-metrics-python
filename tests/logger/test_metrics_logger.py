@@ -399,7 +399,7 @@ async def test_can_set_namespace(mocker):
     assert context.namespace == expected_value
 
 
-@pytest.mark.parametrize("namespace", [None, "", " ", "a" * (constants.MAX_NAMESPACE_LENGTH + 1), "ŋàɱȅƨƥȁƈȅ", "namespace "])
+@pytest.mark.parametrize("namespace", [None, "", " ", "a" * (constants.MAX_NAMESPACE_LENGTH + 1), "ŋàɱȅƨƥȁƈȅ", "namespace ", "namespace\n"])
 def test_set_invalid_namespace_throws_exception(namespace, mocker):
     logger, sink, env = get_logger_and_sink(mocker)
 
