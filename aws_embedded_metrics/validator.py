@@ -114,7 +114,7 @@ def validate_namespace(namespace: str) -> None:
     if len(namespace) > constants.MAX_NAMESPACE_LENGTH:
         raise InvalidNamespaceError(f"Namespace cannot be longer than {constants.MAX_NAMESPACE_LENGTH} characters")
 
-    if not re.match(constants.VALID_NAMESPACE_REGEX, namespace):
+    if not re.fullmatch(constants.VALID_NAMESPACE_REGEX, namespace):
         raise InvalidNamespaceError(f"Namespace contains invalid characters: {namespace}")
 
 
