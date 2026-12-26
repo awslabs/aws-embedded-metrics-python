@@ -18,7 +18,12 @@ from aws_embedded_metrics.config import get_config
 from aws_embedded_metrics.logger.metric import Metric
 from aws_embedded_metrics.validator import validate_dimension_set, validate_metric
 from aws_embedded_metrics.storage_resolution import StorageResolution
-from typing import List, Dict, Any
+from typing import AbstractSet, List, Dict, Any
+
+
+def _dimension_keys(dimensions: Dict[str, str]) -> AbstractSet[str]:
+    # Dict subclasses may return a list instead of a set-like keys view.
+    return dimensions.keys() if type(dimensions) is dict else set(dimensions.keys())
 
 
 class MetricsContext(object):
@@ -76,8 +81,8 @@ class MetricsContext(object):
 
         # Duplicate dimension sets are removed before being added to the end of the collection.
         # This ensures only latest dimension value is used as a target member on the root EMF node.
-        incoming_keys = dimension_set.keys()
-        self.dimensions = [dim for dim in self.dimensions if dim.keys() != incoming_keys]
+        incoming_keys = _dimension_keys(dimension_set)
+        self.dimensions = [dim for dim in self.dimensions if _dimension_keys(dim) != incoming_keys]
         self.dimensions.append(dimension_set)
 
     def set_dimensions(self, dimension_sets: List[Dict[str, str]], use_default: bool = False) -> None:
